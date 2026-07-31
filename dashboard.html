@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquiries Dashboard — Instavalue SMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0ea5e9;
+    --primary-light: #e0f2fe;
+    --primary-dark: #0369a1;
+    --accent: #06b6d4;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --orange: #f59e0b;
+    --orange-light: #fef3c7;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --bg: #f0f9ff;
+    --bg2: #f8fafc;
+    --white: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(14,165,233,0.08);
+    --shadow-lg: 0 12px 40px rgba(14,165,233,0.16);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  h1, h2, h3, .brand-logo { font-family: 'Sora', sans-serif; }
+
+  /* ---- Top bar ---- */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-family: 'Sora', sans-serif; font-size: 1rem;
+  }
+  .brand-logo { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+  .brand-logo span { color: var(--primary); }
+  .brand-sub { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .live-indicator {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; font-weight: 600; color: var(--text-muted);
+    background: var(--bg2); padding: 8px 14px; border-radius: 100px; border: 1px solid var(--border);
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.5);
+    animation: pulseDot 1.8s infinite;
+  }
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+    70% { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+
+  /* ---- Layout ---- */
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px; }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+  .page-head h1 { font-size: 1.7rem; font-weight: 700; }
+  .page-head p { color: var(--text-muted); font-size: 0.92rem; margin-top: 4px; }
+
+  .head-actions { display: flex; gap: 10px; }
+  .btn {
+    font-family: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--white); color: var(--text); display: flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); color: white; }
+  .btn-danger:hover { border-color: var(--red); color: var(--red); }
+
+  /* ---- Stats ---- */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .stat-value { font-size: 1.7rem; font-weight: 700; font-family: 'Sora', sans-serif; }
+  .stat-card.new .stat-value { color: var(--primary-dark); }
+  .stat-card.contacted .stat-value { color: var(--orange); }
+  .stat-card.converted .stat-value { color: var(--green); }
+  .stat-card.closed .stat-value { color: var(--text-light); }
+
+  /* ---- Toolbar ---- */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .search-box {
+    position: relative; flex: 1; min-width: 240px; max-width: 380px;
+  }
+  .search-box input {
+    width: 100%; padding: 10px 14px 10px 38px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); font-family: inherit; font-size: 0.88rem;
+    background: var(--white);
+  }
+  .search-box input:focus { outline: none; border-color: var(--primary); }
+  .search-box::before {
+    content: '🔍'; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 0.85rem; opacity: 0.5;
+  }
+
+  .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-tab {
+    padding: 8px 14px; border-radius: 100px; border: 1px solid var(--border); background: var(--white);
+    font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all .15s;
+  }
+  .filter-tab:hover { border-color: var(--primary); }
+  .filter-tab.active { background: var(--text); color: white; border-color: var(--text); }
+
+  /* ---- Table ---- */
+  .table-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--bg2);
+    white-space: nowrap;
+  }
+  tbody td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background .1s; }
+  tbody tr:hover { background: var(--bg2); }
+  tbody tr.new-row { animation: highlightRow 2s ease; }
+  @keyframes highlightRow {
+    0% { background: var(--primary-light); }
+    100% { background: transparent; }
+  }
+
+  .cell-name { font-weight: 700; color: var(--text); }
+  .cell-company { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+  .cell-contact a { color: var(--text-muted); font-size: 0.82rem; text-decoration: none; display: block; }
+  .cell-contact a:hover { color: var(--primary-dark); }
+  .cell-msg { max-width: 260px; color: var(--text-muted); font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .cell-date { font-size: 0.8rem; color: var(--text-light); white-space: nowrap; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 100px;
+    font-size: 0.76rem; font-weight: 700; text-transform: capitalize; border: none; cursor: pointer;
+    font-family: inherit;
+  }
+  .status-new { background: var(--primary-light); color: var(--primary-dark); }
+  .status-contacted { background: var(--orange-light); color: #92400e; }
+  .status-converted { background: var(--green-light); color: #047857; }
+  .status-closed { background: #f1f5f9; color: var(--text-light); }
+
+  .row-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: var(--white);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem;
+  }
+  .icon-btn:hover { border-color: var(--red); background: var(--red-light); }
+
+  .empty-state {
+    padding: 70px 20px; text-align: center; color: var(--text-muted);
+  }
+  .empty-state .emoji { font-size: 2.4rem; margin-bottom: 12px; }
+  .empty-state h3 { font-family: 'Sora', sans-serif; font-size: 1.1rem; color: var(--text); margin-bottom: 6px; }
+  .empty-state p { font-size: 0.88rem; max-width: 380px; margin: 0 auto; line-height: 1.6; }
+
+  /* ---- Modal ---- */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+    align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white; border-radius: var(--radius); max-width: 480px; width: 100%;
+    padding: 28px; box-shadow: var(--shadow-lg); max-height: 85vh; overflow-y: auto;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+  .modal-head h3 { font-size: 1.2rem; }
+  .modal-close { cursor: pointer; font-size: 1.3rem; color: var(--text-muted); background: none; border: none; line-height: 1; }
+  .modal-row { margin-bottom: 14px; }
+  .modal-row label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); margin-bottom: 4px; }
+  .modal-row div.val { font-size: 0.92rem; color: var(--text); line-height: 1.5; }
+  .modal-status-row { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding: 20px; }
+    table thead { display: none; }
+    tbody tr { display: block; border-bottom: 8px solid var(--bg2); }
+    tbody td { display: flex; justify-content: space-between; gap: 10px; border-bottom: none; }
+    tbody td::before { content: attr(data-label); font-weight: 700; color: var(--text-light); font-size: 0.72rem; text-transform: uppercase; }
+    .cell-msg { -webkit-line-clamp: 3; max-width: 60%; text-align: right; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">IV</div>
+    <div>
+      <div class="brand-logo">Instavalue <span>SMS</span></div>
+      <div class="brand-sub">Enquiries Dashboard</div>
+    </div>
+  </div>
+  <div class="live-indicator"><span class="live-dot"></span> Live · updates automatically</div>
+</div>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <div>
+      <h1>Enquiries</h1>
+      <p>Every submission from the website's enquiry forms lands here automatically.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" id="exportBtn">⬇ Export CSV</button>
+      <button class="btn" id="refreshBtn">↻ Refresh</button>
+      <button class="btn btn-danger" id="clearAllBtn">🗑 Clear All</button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Enquiries</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card new">
+      <div class="stat-label">New</div>
+      <div class="stat-value" id="statNew">0</div>
+    </div>
+    <div class="stat-card contacted">
+      <div class="stat-label">Contacted</div>
+      <div class="stat-value" id="statContacted">0</div>
+    </div>
+    <div class="stat-card converted">
+      <div class="stat-label">Converted</div>
+      <div class="stat-value" id="statConverted">0</div>
+    </div>
+    <div class="stat-card closed">
+      <div class="stat-label">Today</div>
+      <div class="stat-value" id="statToday">0</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search name, company, email, phone...">
+    </div>
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-status="all">All</button>
+      <button class="filter-tab" data-status="new">New</button>
+      <button class="filter-tab" data-status="contacted">Contacted</button>
+      <button class="filter-tab" data-status="converted">Converted</button>
+      <button class="filter-tab" data-status="closed">Closed</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Service</th>
+          <th>Message</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="emoji">📭</div>
+      <h3>No enquiries yet</h3>
+      <p>When someone submits the enquiry form on the website, it'll show up here instantly — as long as it's the same browser this dashboard is open in.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalName">—</h3>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-row"><label>Company</label><div class="val" id="modalCompany">—</div></div>
+    <div class="modal-row"><label>Email</label><div class="val" id="modalEmail">—</div></div>
+    <div class="modal-row"><label>Phone</label><div class="val" id="modalPhone">—</div></div>
+    <div class="modal-row"><label>Service Required</label><div class="val" id="modalService">—</div></div>
+    <div class="modal-row"><label>Message</label><div class="val" id="modalMessage">—</div></div>
+    <div class="modal-row"><label>Submitted</label><div class="val" id="modalDate">—</div></div>
+    <div class="modal-row">
+      <label>Update Status</label>
+      <div class="modal-status-row">
+        <button class="status-badge status-new" data-set="new">New</button>
+        <button class="status-badge status-contacted" data-set="contacted">Contacted</button>
+        <button class="status-badge status-converted" data-set="converted">Converted</button>
+        <button class="status-badge status-closed" data-set="closed">Closed</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'instavalue_enquiries';
+  let enquiries = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let activeModalId = null;
+  let lastKnownIds = new Set();
+
+  function loadEnquiries() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch (e) {
+      console.error('Could not parse enquiries from localStorage:', e);
+      return [];
+    }
+  }
+
+  function saveEnquiries() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(enquiries));
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  function isToday(dateStr) {
+    // date format: "DD Mon, YYYY, H:MM AM/PM"
+    if (!dateStr) return false;
+    const now = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const todayLabel = now.getDate().toString().padStart(2,'0') + ' ' + months[now.getMonth()] + ', ' + now.getFullYear();
+    return dateStr.startsWith(todayLabel);
+  }
+
+  function renderStats() {
+    document.getElementById('statTotal').textContent = enquiries.length;
+    document.getElementById('statNew').textContent = enquiries.filter(e => (e.status || 'new') === 'new').length;
+    document.getElementById('statContacted').textContent = enquiries.filter(e => e.status === 'contacted').length;
+    document.getElementById('statConverted').textContent = enquiries.filter(e => e.status === 'converted').length;
+    document.getElementById('statToday').textContent = enquiries.filter(e => isToday(e.date)).length;
+  }
+
+  function getFiltered() {
+    let list = [...enquiries].reverse(); // newest first
+    if (currentFilter !== 'all') {
+      list = list.filter(e => (e.status || 'new') === currentFilter);
+    }
+    if (currentSearch.trim()) {
+      const q = currentSearch.trim().toLowerCase();
+      list = list.filter(e =>
+        (e.fname + ' ' + e.lname).toLowerCase().includes(q) ||
+        (e.company || '').toLowerCase().includes(q) ||
+        (e.email || '').toLowerCase().includes(q) ||
+        (e.phone || '').toLowerCase().includes(q) ||
+        (e.service || '').toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }
+
+  function renderTable() {
+    const body = document.getElementById('tableBody');
+    const empty = document.getElementById('emptyState');
+    const list = getFiltered();
+
+    if (list.length === 0) {
+      body.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    body.innerHTML = list.map(e => {
+      const status = e.status || 'new';
+      const isNew = !lastKnownIds.has(e.id) && lastKnownIds.size > 0;
+      return `
+        <tr class="${isNew ? 'new-row' : ''}" data-id="${e.id}">
+          <td data-label="Name">
+            <div class="cell-name">${escapeHtml(e.fname)} ${escapeHtml(e.lname)}</div>
+            ${e.company ? `<div class="cell-company">${escapeHtml(e.company)}</div>` : ''}
+          </td>
+          <td data-label="Contact" class="cell-contact">
+            <a href="mailto:${escapeHtml(e.email)}" onclick="event.stopPropagation()">${escapeHtml(e.email)}</a>
+            <a href="tel:${escapeHtml(e.phone)}" onclick="event.stopPropagation()">${escapeHtml(e.phone)}</a>
+          </td>
+          <td data-label="Service" style="font-size:0.85rem;">${escapeHtml(e.service)}</td>
+          <td data-label="Message" class="cell-msg">${escapeHtml(e.message) || '—'}</td>
+          <td data-label="Date" class="cell-date">${escapeHtml(e.date)}</td>
+          <td data-label="Status">
+            <select class="status-badge status-${status}" data-id="${e.id}" onclick="event.stopPropagation()">
+              <option value="new" ${status==='new'?'selected':''}>New</option>
+              <option value="contacted" ${status==='contacted'?'selected':''}>Contacted</option>
+              <option value="converted" ${status==='converted'?'selected':''}>Converted</option>
+              <option value="closed" ${status==='closed'?'selected':''}>Closed</option>
+            </select>
+          </td>
+          <td>
+            <div class="row-actions">
+              <button class="icon-btn" data-delete="${e.id}" onclick="event.stopPropagation()" title="Delete">🗑</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    lastKnownIds = new Set(enquiries.map(e => e.id));
+
+    // Row click -> open modal
+    body.querySelectorAll('tr').forEach(row => {
+      row.addEventListener('click', () => openModal(row.dataset.id));
+    });
+    // Status change
+    body.querySelectorAll('select.status-badge').forEach(sel => {
+      sel.addEventListener('change', (ev) => {
+        sel.className = 'status-badge status-' + ev.target.value;
+        updateStatus(sel.dataset.id, ev.target.value);
+      });
+    });
+    // Delete
+    body.querySelectorAll('[data-delete]').forEach(btn => {
+      btn.addEventListener('click', () => deleteEnquiry(btn.dataset.delete));
+    });
+  }
+
+  function updateStatus(id, newStatus) {
+    const item = enquiries.find(e => e.id === id);
+    if (item) {
+      item.status = newStatus;
+      saveEnquiries();
+      renderStats();
+    }
+  }
+
+  function deleteEnquiry(id) {
+    if (!confirm('Delete this enquiry? This cannot be undone.')) return;
+    enquiries = enquiries.filter(e => e.id !== id);
+    saveEnquiries();
+    renderAll();
+  }
+
+  function openModal(id) {
+    const e = enquiries.find(x => x.id === id);
+    if (!e) return;
+    activeModalId = id;
+    document.getElementById('modalName').textContent = `${e.fname} ${e.lname}`;
+    document.getElementById('modalCompany').textContent = e.company || '—';
+    document.getElementById('modalEmail').textContent = e.email || '—';
+    document.getElementById('modalPhone').textContent = e.phone || '—';
+    document.getElementById('modalService').textContent = e.service || '—';
+    document.getElementById('modalMessage').textContent = e.message || '—';
+    document.getElementById('modalDate').textContent = e.date || '—';
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  document.getElementById('modalClose').addEventListener('click', () => {
+    document.getElementById('modalOverlay').classList.remove('show');
+  });
+  document.getElementById('modalOverlay').addEventListener('click', (ev) => {
+    if (ev.target.id === 'modalOverlay') document.getElementById('modalOverlay').classList.remove('show');
+  });
+  document.querySelectorAll('.modal-status-row .status-badge').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (activeModalId) {
+        updateStatus(activeModalId, btn.dataset.set);
+        renderTable();
+      }
+    });
+  });
+
+  function renderAll() {
+    enquiries = loadEnquiries();
+    renderStats();
+    renderTable();
+  }
+
+  // Filters
+  document.getElementById('filterTabs').addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.filter-tab');
+    if (!btn) return;
+    document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.status;
+    renderTable();
+  });
+
+  // Search
+  document.getElementById('searchInput').addEventListener('input', (ev) => {
+    currentSearch = ev.target.value;
+    renderTable();
+  });
+
+  // Manual refresh
+  document.getElementById('refreshBtn').addEventListener('click', renderAll);
+
+  // Clear all
+  document.getElementById('clearAllBtn').addEventListener('click', () => {
+    if (!confirm('Delete ALL enquiries permanently? This cannot be undone.')) return;
+    enquiries = [];
+    saveEnquiries();
+    renderAll();
+  });
+
+  // Export CSV
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (enquiries.length === 0) { alert('No enquiries to export yet.'); return; }
+    const headers = ['First Name','Last Name','Company','Email','Phone','Service','Message','Status','Date'];
+    const rows = enquiries.map(e => [e.fname, e.lname, e.company, e.email, e.phone, e.service, (e.message||'').replace(/\n/g,' '), e.status||'new', e.date]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `instavalue-enquiries-${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- Live sync: catches submissions made in OTHER tabs/pages of the same browser ----
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === STORAGE_KEY) {
+      renderAll();
+    }
+  });
+
+  // ---- Fallback polling: catches anything storage events might miss ----
+  setInterval(() => {
+    const fresh = loadEnquiries();
+    if (fresh.length !== enquiries.length) {
+      renderAll();
+    }
+  }, 2500);
+
+  // Initial load
+  renderAll();
+</script>
+
+</body>
+</html>
